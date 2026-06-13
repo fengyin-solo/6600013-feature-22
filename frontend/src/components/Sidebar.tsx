@@ -10,12 +10,90 @@ const PATTERNS: { value: PatternType; label: string }[] = [
   { value: 'noise',   label: '🎲 噪声场' },
 ]
 
+const PRESETS: { label: string; w: number; h: number }[] = [
+  { label: '海报', w: 800, h: 1000 },
+  { label: '壁纸', w: 1080, h: 1920 },
+  { label: '正方形', w: 800, h: 800 },
+  { label: '横幅', w: 1200, h: 630 },
+  { label: 'A4', w: 595, h: 842 },
+]
+
 export default function Sidebar() {
   const store = useDesignStore()
+
+  const setSize = (w: number, h: number) => {
+    store.setParam('width', w)
+    store.setParam('height', h)
+  }
+
+  const toggleOrientation = () => {
+    const w = store.width
+    const h = store.height
+    store.setParam('width', h)
+    store.setParam('height', w)
+  }
 
   return (
     <div className="w-72 bg-gray-900 border-l border-gray-700 p-4 overflow-y-auto flex flex-col gap-4">
       <h2 className="text-lg font-bold">🎨 SVG 海报设计器</h2>
+
+      {/* Size Section */}
+      <div className="p-3 rounded bg-gray-800/60 border border-gray-700">
+        <label className="text-xs text-gray-400 block mb-2">画布尺寸</label>
+
+        <div className="flex gap-2 mb-3">
+          <div className="flex-1">
+            <label className="text-[10px] text-gray-500 block mb-1">宽度 W</label>
+            <input
+              type="number"
+              min={100}
+              max={4000}
+              step={1}
+              value={store.width}
+              onChange={e => store.setParam('width', Math.max(100, Math.min(4000, Number(e.target.value) || 100)))}
+              className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+          <button
+            onClick={toggleOrientation}
+            title="切换横竖版"
+            className="self-end px-2 py-1.5 bg-gray-700 hover:bg-gray-600 border border-gray-600 rounded text-sm"
+          >
+            ⇅
+          </button>
+          <div className="flex-1">
+            <label className="text-[10px] text-gray-500 block mb-1">高度 H</label>
+            <input
+              type="number"
+              min={100}
+              max={4000}
+              step={1}
+              value={store.height}
+              onChange={e => store.setParam('height', Math.max(100, Math.min(4000, Number(e.target.value) || 100)))}
+              className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm focus:outline-none focus:border-indigo-500"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {PRESETS.map(p => {
+            const active = store.width === p.w && store.height === p.h
+            return (
+              <button
+                key={p.label}
+                onClick={() => setSize(p.w, p.h)}
+                className={`px-2 py-1 rounded text-[11px] font-medium border ${
+                  active
+                    ? 'bg-indigo-600 border-indigo-500 text-white'
+                    : 'bg-gray-700 border-gray-600 hover:bg-gray-600 text-gray-300'
+                }`}
+              >
+                {p.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
 
       {/* Pattern */}
       <div>
